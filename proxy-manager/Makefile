@@ -1,4 +1,4 @@
-.PHONY: help up down down-clean restart logs clean prune
+.PHONY: help up down down-clean restart logs clean prune reset
 
 help:
 	@echo "Nginx Proxy Manager - Makefile Commands"
@@ -10,6 +10,7 @@ help:
 	@echo "  make logs       - View logs"
 	@echo "  make clean      - Same as down-clean (with confirmation)"
 	@echo "  make prune      - Remove all unused Docker data"
+	@echo "  make reset      - Factory reset - Remove EVERYTHING like fresh Docker install"
 
 up:
 	docker compose up -d
@@ -79,4 +80,61 @@ prune:
 		echo "✓ System pruned!"; \
 	else \
 		echo "Cancelled."; \
+	fi
+
+reset:
+	@echo "=========================================="
+	@echo "🔥 FACTORY RESET - EXTREME WARNING! 🔥"
+	@echo "=========================================="
+	@echo ""
+	@echo "This will COMPLETELY CLEAN Docker like fresh install:"
+	@echo "  🗑️  Stop ALL running containers (not just NPM)"
+	@echo "  🗑️  Remove ALL containers"
+	@echo "  🗑️  Remove ALL images"
+	@echo "  🗑️  Remove ALL volumes"
+	@echo "  🗑️  Remove ALL networks"
+	@echo "  🗑️  Remove ALL build cache"
+	@echo "  🗑️  Remove ALL Docker data"
+	@echo ""
+	@echo "⚠️  YOU WILL LOSE ALL DATA FROM ALL DOCKER PROJECTS!"
+	@echo ""
+	@read -p "Type 'reset' to confirm: " input; \
+	if [ "$$input" = "reset" ]; then \
+		echo ""; \
+		echo "Step 1: Stopping all containers..."; \
+		docker stop $$(docker ps -aq) 2>/dev/null || true; \
+		echo "✓ All containers stopped"; \
+		echo ""; \
+		echo "Step 2: Removing all containers..."; \
+		docker rm -f $$(docker ps -aq) 2>/dev/null || true; \
+		echo "✓ All containers removed"; \
+		echo ""; \
+		echo "Step 3: Removing all images..."; \
+		docker rmi -f $$(docker images -aq) 2>/dev/null || true; \
+		echo "✓ All images removed"; \
+		echo ""; \
+		echo "Step 4: Removing all volumes..."; \
+		docker volume rm $$(docker volume ls -q) 2>/dev/null || true; \
+		echo "✓ All volumes removed"; \
+		echo ""; \
+		echo "Step 5: Removing all networks..."; \
+		docker network prune -f; \
+		echo "✓ All custom networks removed"; \
+		echo ""; \
+		echo "Step 6: Removing all build cache..."; \
+		docker builder prune -af; \
+		echo "✓ All build cache removed"; \
+		echo ""; \
+		echo "Step 7: System prune..."; \
+		docker system prune -af --volumes; \
+		echo "✓ System cleaned"; \
+		echo ""; \
+		echo "========================================"; \
+		echo "✅ FACTORY RESET COMPLETED!"; \
+		echo "========================================"; \
+		echo ""; \
+		echo "Docker is now like freshly installed."; \
+		echo "To start NPM: make up"; \
+	else \
+		echo "Reset cancelled. No changes made."; \
 	fi
