@@ -1,0 +1,65 @@
+# Node.js API with PostgreSQL and Redis
+#
+# Setup:
+# 1. Make sure npm_network exists: docker network create npm_network
+# 2. Create your Node.js app in ./app directory
+# 3. Start: docker compose up -d
+# 4. Configure in NPM:
+#    Domain: api.yourdomain.com
+#    Forward: nodejs-api:3000
+#    SSL: Enable
+
+version: '3.8'
+
+services:
+  nodejs-api:
+    build: ./app  # Your Node.js app with Dockerfile
+    container_name: nodejs-api
+    restart: unless-stopped
+    expose:
+      - "3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - DATABASE_URL=postgresql://apiuser:apipass@postgres:5432/apidb
+      - REDIS_URL=redis://:redispass@redis:6379
+    networks:
+      - npm_network
+    depends_on:
+      - postgres
+      - redis
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres-api
+    restart: unless-stopped
+    expose:
+      - "5432"
+    environment:
+      POSTGRES_DB: apidb
+      POSTGRES_USER: apiuser
+      POSTGRES_PASSWORD: apipass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - npm_network
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis-api
+    restart: unless-stopped
+    expose:
+      - "6379"
+    command: redis-server --requirepass redispass
+    volumes:
+      - redis_data:/data
+    networks:
+      - npm_network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  npm_network:
+    external: true

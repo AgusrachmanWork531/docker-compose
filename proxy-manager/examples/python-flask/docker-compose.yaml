@@ -1,0 +1,66 @@
+# Python Flask Application with PostgreSQL and Redis
+#
+# Setup:
+# 1. Make sure npm_network exists: docker network create npm_network
+# 2. Create your Flask app in ./app directory
+# 3. Start: docker compose up -d
+# 4. Configure in NPM:
+#    Domain: app.yourdomain.com
+#    Forward: flask-app:5000
+#    SSL: Enable
+
+version: '3.8'
+
+services:
+  flask-app:
+    build: ./app  # Your Flask app with Dockerfile
+    container_name: flask-app
+    restart: unless-stopped
+    expose:
+      - "5000"
+    command: gunicorn -w 4 -b 0.0.0.0:5000 wsgi:app
+    environment:
+      - FLASK_ENV=production
+      - DATABASE_URL=postgresql://flaskuser:flaskpass@postgres:5432/flaskdb
+      - REDIS_URL=redis://:redispass@redis:6379/0
+      - SECRET_KEY=your-super-secret-key-change-this
+    networks:
+      - npm_network
+    depends_on:
+      - postgres
+      - redis
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: postgres-flask
+    restart: unless-stopped
+    expose:
+      - "5432"
+    environment:
+      POSTGRES_DB: flaskdb
+      POSTGRES_USER: flaskuser
+      POSTGRES_PASSWORD: flaskpass
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - npm_network
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis-flask
+    restart: unless-stopped
+    expose:
+      - "6379"
+    command: redis-server --requirepass redispass
+    volumes:
+      - redis_data:/data
+    networks:
+      - npm_network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  npm_network:
+    external: true
