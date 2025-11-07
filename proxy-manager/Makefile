@@ -17,7 +17,7 @@ help:
 	@echo "  make redis-info - Show Redis information"
 
 up:
-	docker-compose up -d
+	docker compose up -d
 	@echo "All services are starting..."
 	@echo ""
 	@echo "Services:"
@@ -30,13 +30,13 @@ up:
 	@echo "  Redis:      redis://:password@localhost:6379/0"
 
 down:
-	docker-compose down
+	docker compose down
 
 restart:
-	docker-compose restart
+	docker compose restart
 
 logs:
-	docker-compose logs -f
+	docker compose logs -f
 
 backup:
 	@mkdir -p backups
@@ -74,20 +74,20 @@ clean:
 	@read -p "Are you sure? [y/N] " -n 1 -r; \
 	echo; \
 	if [[ $$REPLY =~ ^[Yy]$$ ]]; then \
-		docker-compose down -v; \
+		docker compose down -v; \
 		echo "Cleaned up!"; \
 	fi
 
 health:
 	@echo "Service Status:"
-	@docker-compose ps
+	@docker compose ps
 	@echo ""
 	@echo "Health Check:"
 	@docker inspect --format='{{.State.Health.Status}}' nginx-proxy-manager 2>/dev/null || echo "Health check not available"
 
 update:
-	docker-compose pull
-	docker-compose up -d
+	docker compose pull
+	docker compose up -d
 	@echo "Updated to latest version!"
 
 db-shell:

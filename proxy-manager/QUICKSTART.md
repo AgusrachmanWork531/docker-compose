@@ -7,6 +7,59 @@ Panduan cepat untuk setup Nginx Proxy Manager dengan PostgreSQL & Redis.
 - Docker & Docker Compose installed
 - Ports available: 80, 443, 81, 5432, 6379, 5050, 8081
 
+## 0. Install Docker & Docker Compose (if not installed)
+
+### Quick Install (Recommended)
+```bash
+# Run automated installer
+chmod +x install.sh
+sudo ./install.sh
+```
+
+### Manual Install
+
+#### Ubuntu/Debian:
+```bash
+# Install Docker
+sudo apt update
+sudo apt install -y docker.io docker-compose-plugin
+
+# Start Docker
+sudo systemctl start docker
+sudo systemctl enable docker
+
+# Add user to docker group
+sudo usermod -aG docker $USER
+newgrp docker
+
+# Verify
+docker --version
+docker compose version
+```
+
+#### CentOS/RHEL:
+```bash
+# Install Docker
+sudo yum install -y docker docker-compose-plugin
+
+# Start Docker
+sudo systemctl start docker
+sudo systemctl enable docker
+
+# Add user to docker group
+sudo usermod -aG docker $USER
+newgrp docker
+```
+
+#### Already have docker-compose (V1)?
+```bash
+# Create alias for compatibility
+echo 'alias docker-compose="docker compose"' >> ~/.bashrc
+source ~/.bashrc
+```
+
+For detailed installation instructions, see [INSTALL.md](INSTALL.md)
+
 ## 1. Setup (1 minute)
 
 ```bash
