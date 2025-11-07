@@ -1,0 +1,36 @@
+# Environment files
+.env
+.env.local
+
+# Docker override for local development
+docker-compose.override.yaml
+
+# Data directories (if using bind mounts)
+data/
+letsencrypt/
+
+# Backup directory
+backups/
+
+# Logs
+*.log
+
+# Backup files
+*.bak
+*.backup
+*.sql
+*.sql.gz
+
+# Database dumps
+*.dump
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

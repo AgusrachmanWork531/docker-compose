@@ -1,0 +1,48 @@
+# docker-compose.override.yaml.example
+# Copy this file to docker-compose.override.yaml for local development
+# This file will be automatically merged with docker-compose.yaml
+
+version: '3.8'
+
+services:
+  # Override NPM for development
+  nginx-proxy-manager:
+    environment:
+      # Add development environment variables
+      NODE_ENV: development
+
+  # Expose PostgreSQL for local development tools
+  postgres:
+    # Already exposed on port 5432
+
+  # Expose Redis for local development tools
+  redis:
+    # Already exposed on port 6379
+
+  # Optional: Add development database with test data
+  postgres-test:
+    image: postgres:16-alpine
+    container_name: npm-postgres-test
+    environment:
+      POSTGRES_DB: npm_test
+      POSTGRES_USER: npm_test
+      POSTGRES_PASSWORD: test
+    ports:
+      - "5433:5432"
+    networks:
+      - proxy-network
+    tmpfs:
+      - /var/lib/postgresql/data
+
+  # Optional: Add Adminer for lightweight DB management
+  adminer:
+    image: adminer:latest
+    container_name: npm-adminer
+    restart: unless-stopped
+    ports:
+      - "8082:8080"
+    networks:
+      - proxy-network
+    environment:
+      ADMINER_DEFAULT_SERVER: npm-postgres
+      ADMINER_DESIGN: nette
